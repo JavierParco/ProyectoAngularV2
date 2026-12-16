@@ -3,6 +3,6 @@ export interface Product {
     nombre: string;
     description: string;
     logo: string;
-    fechaLib: Date;
-    fechaRev: Date;
+    fechaLib: string;
+    fechaRev: string;
 }

@@ -2,19 +2,19 @@
   "products": [
     {
       "id": "PichCC003",
-      "nombre": "Visa Signature Pichincha Miles",
+      "nombre": "Visa Signature Pichincha Milessaas",
       "description": "Tarjeta de crédito",
-      "logo": "https://www.bancopichincha.com.co/documents/158147/441820/TC-Infinite-banco-pichincha.png/2927556c-a16f-b2fe-def4-10c8eebb6eca?t=1634857084377",
-      "fechaLib": "2025-05-06",
-      "fechaRev": "2025-05-06"
+      "logo": "https://www.pichincha.com/sites/default/files/styles/card_media_right/public/images/content-block-1-2%2Bitems-footer-personas-pymes-tarjetas-tarjeta-adicional_2.jpg.webp?itok=Ue-tQATa",
+      "fechaLib": "2026-12-17",
+      "fechaRev": "2027-12-17"
     },
     {
       "id": "PichCC004",
       "nombre": "Tarjeta de crédito",
       "description": "Visa Premium Pichincha Miles",
-      "logo": "https://www.bancopichincha.com.co/documents/158147/441820/AF_Disen%CC%83o_PlasticoTarjetadeCredito_Gold_180910.jpg/6549183f-6e0c-141e-c298-3e08734cdd95?t=1558124363880",
-      "fechaLib": "2025-05-09",
-      "fechaRev": "2025-05-10"
+      "logo": "https://www.pichincha.com/sites/default/files/styles/card_media_right/public/images/content-block-2-2items-footer-personas-pymes-auto-plus_5.jpg.webp?itok=0kjwaAO4",
+      "fechaLib": "2026-12-17",
+      "fechaRev": "2027-12-17"
     },
     {
       "id": "PichCC005",
@@ -79,6 +79,23 @@
       "logo": "https://www.bbva.com.co/content/dam/public-web/colombia/new-beginning/tarjetas-credito/visa-platinum.png.img.768.1594658798352.png",
       "fechaLib": "2025-05-29",
       "fechaRev": "2026-05-29"
+    },
+    {
+      "id": "e24LBsHYEyg",
+      "nombre": "ewrewrwerwerwe",
+      "description": "werwerwerwer",
+      "logo": "werwerwerwerewr",
+      "fechaLib": "2026-12-17",
+      "fechaRev": "2027-12-17"
+    },
+    {
+      "id": "VUPRuZgV2XA",
+      "nombre": "324234234234324",
+      "description": "2342erwerwerew",
+      "logo": "fwerw4234234",
+      "fechaLib": "2026-12-17",
+      "fechaRev": "2027-12-17"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }
