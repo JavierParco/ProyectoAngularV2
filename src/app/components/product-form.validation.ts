@@ -40,8 +40,9 @@ export function validateProductFields(
   const id = product.id.trim();
   const nombre = product.nombre.trim();
   const description = product.description.trim();
+  const isUnchangedId = currentId !== undefined && product.id === currentId;
 
-  if (id.length < 3 || id.length > 10) {
+  if (!isUnchangedId && (id.length < 3 || id.length > 10)) {
     errors.id = 'El ID debe tener entre 3 y 10 caracteres.';
   } else if (existingIds.some(existingId => existingId === id && existingId !== currentId)) {
     errors.id = 'Ya existe un producto con este ID.';

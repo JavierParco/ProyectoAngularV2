@@ -96,6 +96,17 @@ describe('EditComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/']);
   });
 
+  it('allows updating a product whose unchanged existing ID exceeds the current limit', () => {
+    component.product = { ...component.product, id: 'b8Sg2ZnhNvQ', nombre: 'Producto editado' };
+    component.enviarFormulario();
+
+    expect(api.update).toHaveBeenCalledWith(jasmine.objectContaining({
+      id: 'b8Sg2ZnhNvQ',
+      nombre: 'Producto editado'
+    }));
+    expect(router.navigate).toHaveBeenCalledWith(['/']);
+  });
+
   it('shows an API error when update fails', () => {
     api.update.and.returnValue(throwError(() => new Error('offline')));
     component.enviarFormulario();
