@@ -1,14 +1,23 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Product } from '../models/product.model';
 import { Observable } from 'rxjs';
+import { isPlatformBrowser } from '@angular/common';
 
 @Injectable({
   providedIn: 'root', 
 })
 export class ApiService {  
-  private apiUrl = 'http://localhost:3018/products';  
-  constructor(private http: HttpClient) {}  
+  private apiUrl: string;
+
+  constructor(
+    private http: HttpClient,
+    @Inject(PLATFORM_ID) platformId: object
+  ) {
+    this.apiUrl = isPlatformBrowser(platformId)
+      ? '/products'
+      : 'http://localhost:3018/products';
+  }
   
   getAll(): Observable<Product[]> {
     return this.http.get<Product[]>(this.apiUrl);    

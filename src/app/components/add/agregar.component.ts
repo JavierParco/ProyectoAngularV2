@@ -4,6 +4,11 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ApiService } from '../../api/api.service';
 import { Product } from '../../models/product.model';
+import {
+  ProductFormErrors,
+  validateProduct,
+  validateProductFields
+} from '../product-form.validation';
 
 @Component({
   selector: 'app-agregar',
@@ -18,66 +23,135 @@ export class AgregarComponent implements OnInit {
     nombre: '',
     description: '',
     logo: '',
-    fechaLib: new Date(),
-    fechaRev: new Date()
+    fechaLib: '',
+    fechaRev: ''
   };
 
-  showErrors = false;
-  idDuplicado = false;
-  fechaLiberacionValida = true;
-  fechaRevisionValida = true;
-
+  errors: ProductFormErrors = {};
+  touchedFields: Partial<Record<keyof Product, boolean>> = {};
+  isLoadingIds = false;
+  isSaving = false;
+  idsError: string | null = null;
+  submitError: string | null = null;
   listaIdsExistentes: string[] = [];
 
   constructor(private apiService: ApiService, private router: Router) {}
 
-  ngOnInit() {
-    // Obtener IDs existentes desde el backend
-    this.apiService.getAll().subscribe((productos: Product[]) => {
-      this.listaIdsExistentes = productos.map(p => p.id);
+  get formularioValido(): boolean {
+    return !this.isLoadingIds &&
+      !this.idsError &&
+      !this.isSaving &&
+      Object.keys(validateProductFields(this.product, this.listaIdsExistentes)).length === 0;
+  }
+
+  ngOnInit(): void {
+    this.cargarIdsExistentes();
+  }
+
+  cargarIdsExistentes(): void {
+    this.isLoadingIds = true;
+    this.idsError = null;
+
+    this.apiService.getAll().subscribe({
+      next: (productos: Product[]) => {
+        this.listaIdsExistentes = productos.map(producto => producto.id);
+        this.isLoadingIds = false;
+        this.actualizarErrores();
+      },
+      error: () => {
+        this.idsError = 'No se pudieron verificar los ID existentes.';
+        this.isLoadingIds = false;
+      }
     });
   }
 
-  enviarFormulario() {
-    this.showErrors = true;
-
-    const idValido = this.product.id.length >= 3 && this.product.id.length <= 10;
-    const nombreValido = this.product.nombre.length >= 5 && this.product.nombre.length <= 100;
-    const descripcionValida = this.product.description.length >= 10 && this.product.description.length <= 200;
-
-    const hoy = new Date();
-    const fechaLib = new Date(this.product.fechaLib);
-    const fechaRev = new Date(this.product.fechaRev);
-
-    this.fechaLiberacionValida = fechaLib >= new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
-
-    this.fechaRevisionValida =
-      fechaRev.getFullYear() === fechaLib.getFullYear() + 1 &&
-      fechaRev.getMonth() === fechaLib.getMonth() &&
-      fechaRev.getDate() === fechaLib.getDate();
-
-    this.idDuplicado = this.listaIdsExistentes.includes(this.product.id);
-
-    if (
-      !idValido ||
-      this.idDuplicado ||
-      !nombreValido ||
-      !descripcionValida ||
-      !this.product.logo ||
-      !this.fechaLiberacionValida ||
-      !this.fechaRevisionValida
-    ) {
+  enviarFormulario(): void {
+    if (this.isLoadingIds || this.idsError || this.isSaving) {
       return;
     }
 
-    // Si pasa validación, guardar producto
-    this.apiService.create(this.product).subscribe(() => {
-      this.router.navigate(['/']);
-    });       
+    this.errors = validateProduct(this.product, this.listaIdsExistentes);
+    this.submitError = null;
+
+    if (Object.keys(this.errors).length > 0) {
+      this.touchedFields = {
+        id: true,
+        nombre: true,
+        description: true,
+        logo: true,
+        fechaLib: true,
+        fechaRev: true
+      };
+      return;
+    }
+
+    const productToCreate = this.normalizarProducto();
+    this.isSaving = true;
+
+    this.apiService.create(productToCreate).subscribe({
+      next: () => this.router.navigate(['/']),
+      error: () => {
+        this.submitError = 'No se pudo guardar el producto. Inténtalo nuevamente.';
+        this.isSaving = false;
+      }
+    });
   }
 
-  //para regresar
-  volver() {
-    this.router.navigate(['/']); 
+  reiniciarFormulario(): void {
+    this.product = {
+      id: '',
+      nombre: '',
+      description: '',
+      logo: '',
+      fechaLib: '',
+      fechaRev: ''
+    };
+    this.errors = {};
+    this.touchedFields = {};
+    this.submitError = null;
+  }
+
+  actualizarCampo(campo: keyof Product, valor: string): void {
+    this.product = { ...this.product, [campo]: valor };
+    this.actualizarErrores(campo);
+  }
+
+  marcarCampoTocado(campo: keyof Product): void {
+    this.touchedFields = { ...this.touchedFields, [campo]: true };
+    this.actualizarErrores();
+  }
+
+  private actualizarErrores(campoEditado?: keyof Product): void {
+    const erroresAnteriores = this.errors;
+    this.errors = validateProductFields(this.product, this.listaIdsExistentes);
+
+    if (campoEditado !== 'fechaLib' && this.product.fechaLib && erroresAnteriores.fechaLib) {
+      this.errors.fechaLib = erroresAnteriores.fechaLib;
+    }
+
+    if (
+      campoEditado !== 'fechaLib' &&
+      campoEditado !== 'fechaRev' &&
+      this.product.fechaRev &&
+      erroresAnteriores.fechaRev
+    ) {
+      this.errors.fechaRev = erroresAnteriores.fechaRev;
+    }
+
+    this.submitError = null;
+  }
+
+  private normalizarProducto(): Product {
+    return {
+      ...this.product,
+      id: this.product.id.trim(),
+      nombre: this.product.nombre.trim(),
+      description: this.product.description.trim(),
+      logo: this.product.logo.trim()
+    };
+  }
+
+  volver(): void {
+    this.router.navigate(['/']);
   }
 }

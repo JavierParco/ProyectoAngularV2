@@ -1,6 +1,6 @@
 /* CONTENEDOR GENERAL */
 .outer-container {
-  background-color: #fff8cc;
+  background-color: #b3b1a025;
   padding: 20px;
   border-radius: 10px;
   max-width: 1500px;
@@ -31,7 +31,7 @@
   font-size: 14px;
   border: 1px solid #ccc;
   border-radius: 6px;
-  width: 250px;
+  width: min(60vw, 360px);
 }
 
 /* Table Container */
@@ -88,42 +88,6 @@ tr:hover td {
   background-color: #f9f9f9;
 }
 
-/* edit and delete buttons */
-.btn1,
-.btn2 {
-  margin-right: 8px;
-}
-
-.btn1 {
-  padding: 10px 18px;
-  background-color: #09003d;
-  border: none;
-  border-radius: 8px;
-  color: rgb(255, 255, 255);
-  font-weight: bold;
-  transition: background-color 0.3s ease;
-  cursor: pointer;
-}
-
-.btn1:hover {
-  background-color: #606066ad;
-}
-
-.btn2 {
-  padding: 10px 18px;
-  background-color: #ffee00;
-  border: none;
-  border-radius: 8px;
-  color: rgb(0, 0, 0);
-  font-weight: bold;
-  transition: background-color 0.3s ease;
-  cursor: pointer;
-}
-
-.btn2:hover {
-  background-color: #fffb00ad;
-}
-
 /* SELECTOR DE PÁGINA */
 .page-size {
   margin-top: 15px;
@@ -138,6 +102,41 @@ tr:hover td {
   padding: 6px 10px;
   border-radius: 4px;
   border: 1px solid #ccc;
+}
+
+.list-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 15px;
+}
+
+.list-footer p,
+.status-message {
+  margin: 0;
+  color: #333;
+}
+
+.status-message {
+  padding: 18px;
+  text-align: center;
+}
+
+.error-message {
+  color: #b42318;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* BOTÓN AGREGAR */
@@ -159,27 +158,6 @@ tr:hover td {
   background-color: #f1ee14e1;
 }
 
-/* OPCIONES */
-.opciones-container {
-  position: relative;
-  display: inline-block;
-}
-
-.btn-opciones {
-  background: none;
-  border: none;
-  font-size: 20px;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 4px;
-}
-
-.btn-opciones:hover {
-  background-color: #e0e0e0;
-}
-
-
-
 /* MODAL */
 .modal-backdrop {
   position: fixed;
@@ -199,25 +177,50 @@ tr:hover td {
   padding: 24px;
   border-radius: 8px;
   text-align: center;
-  width: 300px;
+  width: min(490px, calc(100vw - 32px));
+  min-height: 300px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
   box-shadow: 0px 6px 15px rgba(0, 0, 0, 0.2);
+}
+
+.modal h2 {
+  margin: 0 0 24px;
+}
+
+.modal > strong {
+  display: block;
 }
 
 .modal-buttons {
   border-radius: 8px;
-  margin-top: 12px;
+  margin-top: auto;
+  padding-top: 36px;
   display: flex;
-  justify-content: space-around;
+  width: 100%;
+  box-sizing: border-box;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .btn-cancelar,
 .btn-confirmar {
+  box-sizing: border-box;
+  width: min(170px, 100%);
+  min-width: 120px;
+  max-width: 170px;
+  height: 48px;
+  flex: 1 1 150px;
   border-radius: 8px;
-  padding: 8px 16px;
+  padding: 0 12px;
   border: none;
   cursor: pointer;
-  border-radius: 2px;
-  font-weight: lighter;
+  font-weight: 600;
+  font-family: inherit;
 }
 
 .btn-cancelar {
@@ -226,7 +229,7 @@ tr:hover td {
 }
 
 .btn-confirmar {
-  background: #ffffff;
+  background: #f3d113;
   color: rgb(0, 0, 0);
   border-radius: 8px;
 }
@@ -235,47 +238,10 @@ tr:hover td {
   
 }
 .btn-confirmar:hover {
-  background-color: #53d134;
+  background-color: #af9522ad;
 
 }
 
-.menu-container{
-  position: relative;
-  display: inline-block;
-}
-.menu-toggle{
-  background: none;
-  border: none;
-  font-size: 20px;
-  cursor: pointer;
-}
-
-.menu-options{
-  display: none;
-  position: absolute;
-  right: 0;
-  background-color: white;
-  border: 1px solid #ccc;
-  min-width: 100px;
-  z-index: 1;
-  box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.2);
-}
-
-.menu-container:hover .menu-options{
-  display: block;
-}
-
-.menu-options button{
-  width: 100%;
-  padding: 8px;
-  text-align: left;
-  background: none;
-  cursor: pointer;
-}
-
-.menu-options button:hover{
-  background-color: #f0f0f0;
-}
  /* LISTA DESPEGABLE TRES PUNTOS HORIZONTALES */
  .dropdown{
   position:relative;
@@ -289,16 +255,13 @@ tr:hover td {
 }
 
 .dropdown-menu{
-  display: none;
   position: absolute;
   right: 0;
   background-color: white;
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0, 1);
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.15);
   z-index: 1;
 }
-.dropdown:hover .dropdown-menu{
-  display: block;
-}
+
 .dropdown-menu button{
   display: block;
   width: 100%;
@@ -312,17 +275,39 @@ tr:hover td {
 .dropdown-menu button:hover{
   background-color: #f0f0f0;
 }
-.btn-volver {
-  background:#f3d113;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  padding: 10px;
-  transition: transform 0.2s;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-  
+.btn-cancelar:disabled,
+.btn-confirmar:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
-.btn-volver:hover {
-  transform: translateX(-5px);
+@media (max-width: 360px) {
+  .modal {
+    padding: 20px;
+  }
+
+  .modal-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .btn-cancelar,
+  .btn-confirmar {
+    flex: 0 0 48px;
+  }
+}
+
+@media (max-width: 600px) {
+  .barra-superior,
+  .list-footer {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .table-container {
+    max-width: 100%;
+    width: 100%;
+    padding: 16px;
+  }
 }

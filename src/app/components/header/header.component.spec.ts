@@ -20,4 +20,10 @@ describe('HeaderComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('renders an accessible bank logo without adding a title', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('img')?.getAttribute('alt')).toBe('Banco Pichincha');
+    expect(element.querySelector('h1')).toBeNull();
+  });
 });

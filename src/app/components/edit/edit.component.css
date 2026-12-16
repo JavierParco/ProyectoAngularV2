@@ -75,6 +75,36 @@
     outline: none;
     box-shadow: 0 0 0 2px rgba(0,123,255,0.1);
   }
+
+  .input-error {
+    border-color: #b42318 !important;
+  }
+
+  .field-error,
+  .form-error-summary {
+    color: #b42318;
+  }
+
+  .field-error {
+    margin-top: 5px;
+    font-size: 12px;
+  }
+
+  .form-error-summary {
+    margin: 12px 0;
+    padding: 10px;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+  }
+
+  .form-error-summary p,
+  .form-status {
+    margin: 0 0 8px;
+  }
+
+  .form-status {
+    color: #333;
+  }
   
   textarea {
     min-height: 25px;
@@ -113,6 +143,11 @@
   
   button[type="button"]:hover {
     background-color: #919496b6;
+  }
+
+  button:disabled {
+    cursor: wait;
+    opacity: 0.65;
   }
   
   @media (max-width: 768px) {
