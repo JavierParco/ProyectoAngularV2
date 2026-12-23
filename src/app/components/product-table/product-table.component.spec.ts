@@ -67,9 +67,54 @@ describe('ProductTableComponent', () => {
     expect(component.pageSize).toBe(20);
 
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Mostrando 6 de 6 productos');
-    const options = fixture.nativeElement.querySelectorAll('option') as NodeListOf<HTMLOptionElement>;
-    expect(Array.from(options, option => option.value)).toEqual(['5', '10', '20']);
+    expect(fixture.nativeElement.textContent).toContain('6 Resultados');
+    expect(fixture.nativeElement.textContent).not.toContain('Mostrando');
+    component.togglePageSizeMenu();
+    fixture.detectChanges();
+    const options = fixture.nativeElement.querySelectorAll('.page-size-option') as NodeListOf<HTMLButtonElement>;
+    expect(Array.from(options, option => option.textContent?.trim())).toEqual(['5', '10', '20']);
+  });
+
+  it('opens the animated page-size menu and applies a selected size', () => {
+    const toggle = fixture.nativeElement.querySelector('.page-size-toggle') as HTMLButtonElement;
+    toggle.click();
+    fixture.detectChanges();
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(fixture.nativeElement.querySelectorAll('[role="option"]').length).toBe(3);
+
+    const option = fixture.nativeElement.querySelector('#page-size-option-10') as HTMLButtonElement;
+    option.click();
+    fixture.detectChanges();
+
+    expect(component.pageSize).toBe(10);
+    expect(component.isPageSizeOpen).toBeFalse();
+    expect(component.pageSizeClosing).toBeTrue();
+  });
+
+  it('closes the page-size menu when clicking outside', () => {
+    component.togglePageSizeMenu();
+    fixture.detectChanges();
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(component.isPageSizeOpen).toBeFalse();
+    expect(component.pageSizeClosing).toBeTrue();
+  });
+
+  it('renders the product columns in the requested order with a blank options heading', () => {
+    const headings = Array.from(
+      fixture.nativeElement.querySelectorAll('table:not(.skeleton-table) thead th') as NodeListOf<HTMLTableCellElement>,
+      heading => heading.textContent?.trim() ?? ''
+    );
+
+    expect(headings).toEqual([
+      'Logo',
+      'Nombre del producto',
+      'Descripción',
+      'Fecha de liberación',
+      'Fecha de reestructuración',
+      ''
+    ]);
   });
 
   it('shows empty states for an empty list and an unmatched search', () => {
@@ -120,6 +165,28 @@ describe('ProductTableComponent', () => {
     component.cancelarEliminacion();
     expect(component.mostrarModal).toBeFalse();
     expect(component.productoAEliminar).toBeNull();
+  });
+
+  it('closes the contextual menu when clicking outside it', () => {
+    component.toggleMenu(products[0].id);
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(component.menuAbiertoId).toBeNull();
+  });
+
+  it('closes the menu with Escape and keeps the confirmation open for clicks inside', () => {
+    component.toggleMenu(products[0].id);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(component.menuAbiertoId).toBeNull();
+
+    component.confirmarEliminacion(products[0]);
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('.modal') as HTMLElement)
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(component.mostrarModal).toBeTrue();
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(component.mostrarModal).toBeFalse();
   });
 
   it('labels the destructive modal action Confirmar', () => {

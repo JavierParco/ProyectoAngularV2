@@ -14,7 +14,32 @@
         </div>
     </div>
 
-    <p *ngIf="isLoading" class="status-message" role="status">Cargando productos...</p>
+    <div *ngIf="isLoading" class="table-container skeleton-panel" role="status" aria-label="Cargando productos" aria-busy="true">
+        <span class="sr-only">Cargando productos...</span>
+        <div class="skeleton-toolbar">
+            <span class="skeleton skeleton-line skeleton-count"></span>
+            <span class="skeleton skeleton-line skeleton-control"></span>
+        </div>
+        <div class="table-responsive">
+            <table class="skeleton-table" aria-hidden="true">
+                <thead>
+                    <tr>
+                        <th *ngFor="let column of skeletonColumns">
+                            <span class="skeleton skeleton-line skeleton-heading"></span>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let row of skeletonRows">
+                        <td *ngFor="let column of skeletonColumns">
+                            <span *ngIf="column === 1" class="skeleton skeleton-avatar"></span>
+                            <span *ngIf="column !== 1" class="skeleton skeleton-line" [class.skeleton-short]="column === 6"></span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
     <div *ngIf="loadError" class="status-message error-message" role="alert">
         <p>{{ loadError }}</p>
         <button type="button" (click)="cargarProductos()">Reintentar</button>
@@ -30,19 +55,16 @@
             <table>
                 <thead>
                     <tr>
-                        <th scope="col">Id</th>
-                        <th scope="col">Nombre</th>
                         <th scope="col">Logo</th>
+                        <th scope="col">Nombre del producto</th>
                         <th scope="col">Descripción</th>
-                        <th scope="col">Fecha de Liberación</th>
-                        <th scope="col">Fecha de Revisión</th>
-                        <th scope="col">Opciones</th>
+                        <th scope="col">Fecha de liberación</th>
+                        <th scope="col">Fecha de reestructuración</th>
+                        <th scope="col" aria-label="Opciones de editar y eliminar"></th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr *ngFor="let product of productosMostrados">
-                        <td>{{ product.id }}</td>
-                        <td>{{ product.nombre }}</td>
                         <td>
                             <img
                             [src]="product.logo"
@@ -51,11 +73,12 @@
                             height="32"
                             />
                         </td>
+                        <td>{{ product.nombre }}</td>
                         <td>{{ product.description }}</td>
                         <td>{{ product.fechaLib | date: 'yyyy-MM-dd' }}</td>
                         <td>{{ product.fechaRev | date: 'yyyy-MM-dd' }}</td>
                         <td>
-                            <div class="dropdown" (keydown.escape)="cerrarMenu()">
+                            <div class="dropdown">
                                 <button
                                     type="button"
                                     class="dropdown-toggle"
@@ -63,9 +86,9 @@
                                     [attr.aria-expanded]="menuAbiertoId === product.id"
                                     aria-haspopup="true"
                                     (click)="toggleMenu(product.id)">⋮</button>
-                                <div class="dropdown-menu" *ngIf="menuAbiertoId === product.id">
-                                    <button type="button" (click)="edit(product.id)">Editar</button>
-                                    <button type="button" (click)="confirmarEliminacion(product)">Eliminar</button>
+                                <div class="dropdown-menu" *ngIf="menuAbiertoId === product.id" role="menu">
+                                    <button type="button" role="menuitem" (click)="edit(product.id)">Editar</button>
+                                    <button type="button" role="menuitem" (click)="confirmarEliminacion(product)">Eliminar</button>
                                 </div>
                             </div>
                         </td>
@@ -76,30 +99,58 @@
 
         <div class="list-footer" *ngIf="productosFiltrados.length > 0">
             <p aria-live="polite">
-                Mostrando {{ productosMostrados.length }} de {{ productosFiltrados.length }} productos
+                {{ productosMostrados.length }} Resultados
             </p>
             <div class="page-size">
-                <label for="pageSize">Mostrar:</label>
-                <select
-                    id="pageSize"
-                    [ngModel]="pageSize"
-                    (ngModelChange)="onPageSizeChange($event)">
-                    <option [value]="5">5</option>
-                    <option [value]="10">10</option>
-                    <option [value]="20">20</option>
-                </select>
+                <span id="page-size-label" class="page-size-label">Mostrar:</span>
+                <div class="page-size-select">
+                    <button
+                        type="button"
+                        class="page-size-toggle"
+                        aria-haspopup="listbox"
+                        [attr.aria-expanded]="isPageSizeOpen"
+                        [attr.aria-controls]="pageSizeMenuMounted ? 'page-size-options' : null"
+                        aria-labelledby="page-size-label page-size-value"
+                        (click)="togglePageSizeMenu()"
+                        (keydown)="onPageSizeToggleKeydown($event)">
+                        <span id="page-size-value">{{ pageSize }}</span>
+                        <span class="page-size-chevron" aria-hidden="true"></span>
+                    </button>
+                    <div
+                        *ngIf="pageSizeMenuMounted"
+                        id="page-size-options"
+                        class="page-size-options"
+                        [class.is-closing]="pageSizeClosing"
+                        role="listbox"
+                        aria-labelledby="page-size-label"
+                        [attr.aria-hidden]="pageSizeClosing ? 'true' : null"
+                        [attr.inert]="pageSizeClosing ? '' : null">
+                        <button
+                            *ngFor="let size of pageSizes"
+                            type="button"
+                            class="page-size-option"
+                            role="option"
+                            [attr.id]="'page-size-option-' + size"
+                            [attr.aria-selected]="pageSize === size"
+                            [attr.tabindex]="pageSize === size ? 0 : -1"
+                            (click)="selectPageSize(size)"
+                            (keydown)="onPageSizeOptionKeydown($event, size)">
+                            {{ size }}
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
-<div class="modal-backdrop" *ngIf="mostrarModal">
+<div class="modal-backdrop" *ngIf="mostrarModal" (click)="cancelarEliminacion()">
     <div
         class="modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="delete-dialog-title"
-        (keydown.escape)="cancelarEliminacion()">
+        (click)="$event.stopPropagation()">
         <h2 id="delete-dialog-title">¿Estas seguro que deseas eliminar el producto?</h2>
         <strong>{{ productoAEliminar?.nombre }}</strong>
         <p *ngIf="deleteError" class="error-message" role="alert">{{ deleteError }}</p>

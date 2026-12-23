@@ -82,4 +82,16 @@ describe('validateProduct', () => {
     const errors = validateProduct({ ...validProduct, fechaRev: '2100-12-18' });
     expect(errors.fechaRev).toContain('exactamente un año');
   });
+
+  it('clamps a leap-day release anniversary to the last day of February', () => {
+    const leapDayProduct: Product = {
+      ...validProduct,
+      fechaLib: '2096-02-29',
+      fechaRev: '2097-02-28'
+    };
+
+    expect(validateProduct(leapDayProduct).fechaRev).toBeUndefined();
+    expect(validateProduct({ ...leapDayProduct, fechaRev: '2097-03-01' }).fechaRev)
+      .toContain('exactamente un año');
+  });
 });

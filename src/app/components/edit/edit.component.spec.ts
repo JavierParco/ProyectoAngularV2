@@ -85,6 +85,21 @@ describe('EditComponent', () => {
     expect(api.update).not.toHaveBeenCalled();
   });
 
+  it('updates field validation immediately while editing', () => {
+    component.actualizarCampo('nombre', 'x');
+    fixture.detectChanges();
+
+    expect(component.errors.nombre).toContain('entre 5 y 100');
+    expect(fixture.nativeElement.querySelector('#edit-nombre').classList).toContain('input-error');
+    expect(fixture.nativeElement.querySelector('#edit-nombre-error').textContent).toContain('entre 5 y 100');
+
+    component.actualizarCampo('nombre', 'Producto editado');
+    fixture.detectChanges();
+
+    expect(component.errors.nombre).toBeUndefined();
+    expect(fixture.nativeElement.querySelector('#edit-nombre-error')).toBeNull();
+  });
+
   it('updates a valid product while retaining its ID', () => {
     component.product = { ...component.product, nombre: 'Producto editado' };
     component.enviarFormulario();

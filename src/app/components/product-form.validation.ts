@@ -94,6 +94,10 @@ function getLocalDateOnly(): string {
 }
 
 function addOneYear(dateOnly: string): string {
-  const [year, month, day] = dateOnly.split('-');
-  return `${Number(year) + 1}-${month}-${day}`;
+  const [year, month, day] = dateOnly.split('-').map(Number);
+  const nextYear = year + 1;
+  const lastDayOfMonth = new Date(Date.UTC(nextYear, month, 0)).getUTCDate();
+  const reviewDay = Math.min(day, lastDayOfMonth);
+
+  return `${nextYear}-${String(month).padStart(2, '0')}-${String(reviewDay).padStart(2, '0')}`;
 }

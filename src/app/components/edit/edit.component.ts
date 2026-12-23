@@ -4,12 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../../api/api.service';
 import { Product } from '../../models/product.model';
+import { DatePickerComponent } from '../date-picker/date-picker.component';
 import { ProductFormErrors, validateProduct } from '../product-form.validation';
 
 @Component({
   selector: 'app-edit',
   standalone: true,
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule, CommonModule, DatePickerComponent],
   templateUrl: './edit.component.html',
   styleUrl: './edit.component.css'
 })
@@ -24,6 +25,8 @@ export class EditComponent implements OnInit {
   };
 
   errors: ProductFormErrors = {};
+  touchedFields: Partial<Record<keyof Product, boolean>> = {};
+  hasSubmitted = false;
   isLoading = true;
   isSaving = false;
   loadError: string | null = null;
@@ -71,6 +74,7 @@ export class EditComponent implements OnInit {
       return;
     }
 
+    this.hasSubmitted = true;
     this.errors = validateProduct(this.product, [], this.product.id);
     this.submitError = null;
 
@@ -98,5 +102,23 @@ export class EditComponent implements OnInit {
 
   volver(): void {
     this.router.navigate(['/']);
+  }
+
+  actualizarCampo(campo: keyof Product, valor: string): void {
+    this.product = { ...this.product, [campo]: valor };
+    this.touchedFields = { ...this.touchedFields, [campo]: true };
+    this.errors = validateProduct(this.product, [], this.product.id);
+    this.submitError = null;
+  }
+
+  marcarCampoTocado(campo: keyof Product): void {
+    this.touchedFields = { ...this.touchedFields, [campo]: true };
+    this.errors = validateProduct(this.product, [], this.product.id);
+  }
+
+  mostrarError(campo: keyof Product): boolean {
+    return this.hasSubmitted ||
+      Boolean(this.touchedFields[campo]) ||
+      (campo === 'fechaRev' && Boolean(this.touchedFields.fechaLib));
   }
 }
