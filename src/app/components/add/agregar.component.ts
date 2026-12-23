@@ -4,16 +4,16 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ApiService } from '../../api/api.service';
 import { Product } from '../../models/product.model';
+import { DatePickerComponent } from '../date-picker/date-picker.component';
 import {
   ProductFormErrors,
-  validateProduct,
-  validateProductFields
+  validateProduct
 } from '../product-form.validation';
 
 @Component({
   selector: 'app-agregar',
   standalone: true,
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule, CommonModule, DatePickerComponent],
   templateUrl: './agregar.component.html',
   styleUrl: './agregar.component.css'
 })
@@ -41,7 +41,7 @@ export class AgregarComponent implements OnInit {
     return !this.isLoadingIds &&
       !this.idsError &&
       !this.isSaving &&
-      Object.keys(validateProductFields(this.product, this.listaIdsExistentes)).length === 0;
+      Object.keys(validateProduct(this.product, this.listaIdsExistentes)).length === 0;
   }
 
   ngOnInit(): void {
@@ -113,7 +113,7 @@ export class AgregarComponent implements OnInit {
 
   actualizarCampo(campo: keyof Product, valor: string): void {
     this.product = { ...this.product, [campo]: valor };
-    this.actualizarErrores(campo);
+    this.actualizarErrores();
   }
 
   marcarCampoTocado(campo: keyof Product): void {
@@ -121,23 +121,8 @@ export class AgregarComponent implements OnInit {
     this.actualizarErrores();
   }
 
-  private actualizarErrores(campoEditado?: keyof Product): void {
-    const erroresAnteriores = this.errors;
-    this.errors = validateProductFields(this.product, this.listaIdsExistentes);
-
-    if (campoEditado !== 'fechaLib' && this.product.fechaLib && erroresAnteriores.fechaLib) {
-      this.errors.fechaLib = erroresAnteriores.fechaLib;
-    }
-
-    if (
-      campoEditado !== 'fechaLib' &&
-      campoEditado !== 'fechaRev' &&
-      this.product.fechaRev &&
-      erroresAnteriores.fechaRev
-    ) {
-      this.errors.fechaRev = erroresAnteriores.fechaRev;
-    }
-
+  private actualizarErrores(): void {
+    this.errors = validateProduct(this.product, this.listaIdsExistentes);
     this.submitError = null;
   }
 

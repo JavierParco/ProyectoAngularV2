@@ -47,6 +47,12 @@ describe('AgregarComponent', () => {
     fixture.detectChanges();
   }
 
+  function setDateField(field: 'fechaLib' | 'fechaRev', value: string): void {
+    component.actualizarCampo(field, value);
+    component.marcarCampoTocado(field);
+    fixture.detectChanges();
+  }
+
   it('loads existing IDs before allowing product creation', () => {
     api.getAll.and.returnValue(of([validProduct]));
     component.cargarIdsExistentes();
@@ -68,7 +74,7 @@ describe('AgregarComponent', () => {
     expect(submitButton.disabled).toBeTrue();
   });
 
-  it('updates from real input events and validates date rules only after submit', () => {
+  it('validates date rules as the user edits and blocks invalid submissions', () => {
     const submitButton = fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement;
     expect(submitButton.disabled).toBeTrue();
 
@@ -76,22 +82,19 @@ describe('AgregarComponent', () => {
     enterInput('#nombre', 'Producto para prueba');
     enterInput('#description', 'Descripción válida para el producto');
     enterInput('#logo', 'https://example.com/product.png');
-    enterInput('#fechaLib', '2000-01-01');
+    setDateField('fechaLib', '2000-01-01');
     expect(submitButton.disabled).toBeTrue();
-    enterInput('#fechaRev', '2001-02-02');
+    setDateField('fechaRev', '2001-02-02');
 
     expect(component.product.id).toBe('P010');
     expect(component.product.fechaLib).toBe('2000-01-01');
-    expect(submitButton.disabled).toBeFalse();
-    expect(component.errors.fechaLib).toBeUndefined();
-    expect(component.errors.fechaRev).toBeUndefined();
-
-    submitButton.click();
-    fixture.detectChanges();
+    expect(submitButton.disabled).toBeTrue();
 
     expect(api.create).not.toHaveBeenCalled();
     expect(component.errors.fechaLib).toContain('no puede ser anterior');
     expect(component.errors.fechaRev).toContain('exactamente un año');
+    expect(fixture.nativeElement.querySelector('#fecha-lib-error').textContent)
+      .toContain('no puede ser anterior');
     expect(fixture.nativeElement.querySelector('#fecha-rev-error').textContent)
       .toContain('exactamente un año');
   });

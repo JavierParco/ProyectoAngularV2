@@ -1,10 +1,12 @@
 .logo {
     display: block;
-    margin: 28px auto 12px;
+    margin: 22px auto 16px;
     width: min(220px, 60vw);
     height: auto;
+    transition: transform 220ms ease, filter 220ms ease;
 }
   
 .logo:hover {
-    transform: scale(1.05);
+    filter: drop-shadow(0 4px 8px rgb(23 33 43 / 10%));
+    transform: scale(1.025);
 }

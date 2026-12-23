@@ -1,0 +1,80 @@
+<div class="date-picker">
+  <button
+    type="button"
+    class="date-picker-control"
+    [id]="controlId"
+    [disabled]="disabled"
+    [class.input-error]="invalid"
+    [attr.aria-label]="ariaLabel"
+    [attr.aria-invalid]="invalid ? 'true' : 'false'"
+    [attr.aria-required]="required ? 'true' : null"
+    [attr.aria-describedby]="describedBy"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="isOpen"
+    [attr.aria-controls]="calendarMounted ? controlId + '-calendar' : null"
+    (click)="toggleCalendar()">
+    <span [class.date-placeholder]="!selectedDate">
+      {{ selectedDate ? formatSelectedDate() : 'Seleccionar fecha' }}
+    </span>
+    <svg class="date-picker-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3.5" y="5" width="17" height="16" rx="3"></rect>
+      <path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17"></path>
+    </svg>
+  </button>
+
+  <div
+    *ngIf="calendarMounted"
+    class="date-picker-calendar"
+    [class.is-closing]="isClosing"
+    [id]="controlId + '-calendar'"
+    role="dialog"
+    aria-modal="false"
+    [attr.aria-label]="'Seleccionar ' + ariaLabel.toLocaleLowerCase()"
+    [attr.aria-hidden]="isClosing ? 'true' : null"
+    [attr.inert]="isClosing ? '' : null">
+    <div class="calendar-header">
+      <button
+        type="button"
+        class="calendar-nav"
+        aria-label="Mes anterior"
+        (click)="changeMonth(-1)">
+        <span aria-hidden="true">‹</span>
+      </button>
+      <h3>{{ calendarTitle }}</h3>
+      <button
+        type="button"
+        class="calendar-nav"
+        aria-label="Mes siguiente"
+        (click)="changeMonth(1)">
+        <span aria-hidden="true">›</span>
+      </button>
+    </div>
+
+    <div class="calendar-grid calendar-weekdays" aria-hidden="true">
+      <span *ngFor="let weekday of weekdays">{{ weekday }}</span>
+    </div>
+    <div class="calendar-grid calendar-days" role="group" aria-label="Días del mes">
+      <button
+        *ngFor="let day of calendarDays"
+        type="button"
+        class="calendar-day"
+        [id]="controlId + '-day-' + day.value"
+        [class.outside-month]="!day.inCurrentMonth"
+        [class.is-today]="day.isToday"
+        [class.is-selected]="day.isSelected"
+        [attr.aria-label]="day.accessibleLabel"
+        [attr.aria-pressed]="day.isSelected"
+        [attr.tabindex]="day.value === (selectedDate || today) ? 0 : -1"
+        (click)="selectDate(day.value)"
+        (keydown)="onDayKeydown($event, day.value)">
+        {{ day.number }}
+      </button>
+    </div>
+    <div class="calendar-footer">
+      <button type="button" class="calendar-clear" [disabled]="!selectedDate" (click)="clearDate()">
+        Limpiar fecha
+      </button>
+      <button type="button" class="calendar-today" (click)="selectDate(today)">Hoy</button>
+    </div>
+  </div>
+</div>

@@ -1,1 +1,207 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  color-scheme: light;
+  --color-brand: #f3d113;
+  --color-brand-hover: #e4c40e;
+  --color-ink: #17212b;
+  --color-muted: #697586;
+  --color-border: #e4e9ef;
+  --color-surface: #ffffff;
+  --color-canvas: #f5f7fa;
+  --color-danger: #b42318;
+  --shadow-card: 0 10px 32px rgb(23 33 43 / 6%);
+  --shadow-popover: 0 12px 30px rgb(23 33 43 / 14%);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--color-ink);
+  background: var(--color-canvas);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--color-canvas);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 50% -20%, rgb(243 209 19 / 9%), transparent 48%),
+    var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgb(30 99 170 / 22%);
+  outline-offset: 2px;
+}
+
+::selection {
+  color: var(--color-ink);
+  background: rgb(243 209 19 / 35%);
+}
+
+@keyframes soft-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.page-size-label {
+  color: var(--color-muted);
+}
+
+.page-size-select {
+  position: relative;
+}
+
+.page-size-toggle {
+  display: inline-flex;
+  min-width: 76px;
+  min-height: 38px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 12px;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 650;
+  transition: border-color 170ms ease, box-shadow 170ms ease, background 170ms ease;
+}
+
+.page-size-toggle:hover,
+.page-size-toggle[aria-expanded="true"] {
+  background: #fbfcfd;
+  border-color: #b7a316;
+  box-shadow: 0 0 0 3px rgb(243 209 19 / 12%);
+}
+
+.page-size-chevron {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-right: 1.5px solid #778391;
+  border-bottom: 1.5px solid #778391;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 180ms ease;
+}
+
+.page-size-toggle[aria-expanded="true"] .page-size-chevron {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.page-size-options {
+  position: absolute;
+  z-index: 30;
+  right: 0;
+  bottom: calc(100% + 8px);
+  min-width: 100%;
+  padding: 5px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-popover);
+  transform-origin: bottom right;
+  animation: page-size-pop 180ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.page-size-options.is-closing {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(5px) scale(0.98);
+  animation: none;
+  transition: opacity 150ms ease, transform 180ms ease;
+}
+
+.page-size-option {
+  display: flex;
+  width: 100%;
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  color: #465362;
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 13px;
+  text-align: left;
+  transition: color 140ms ease, background 140ms ease;
+}
+
+.page-size-option:hover,
+.page-size-option:focus-visible {
+  color: var(--color-ink);
+  background: #f2f5f8;
+  outline: 0;
+}
+
+.page-size-option[aria-selected="true"] {
+  color: #554900;
+  background: rgb(243 209 19 / 16%);
+  font-weight: 700;
+}
+
+.page-size-option[aria-selected="true"]::after {
+  color: #776700;
+  content: "✓";
+  font-size: 12px;
+}
+
+@keyframes page-size-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

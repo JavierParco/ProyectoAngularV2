@@ -1,12 +1,21 @@
 <div class="principal">
     <div class="form">
-        <div style="text-align: left;">
-            <button class="btn-volver" (click)="volver()">
-            <span style="font-size: 16px;"><strong>Regresar</strong></span>
+        <div class="form-header">
+            <button type="button" class="btn-volver" (click)="volver()">
+                <strong>Regresar</strong>
             </button>
         </div>
         <h2>Editar Producto</h2>
-        <p *ngIf="isLoading" class="form-status" role="status">Cargando producto...</p>
+        <div *ngIf="isLoading" class="edit-skeleton" role="status" aria-label="Cargando producto" aria-busy="true">
+            <span class="sr-only">Cargando producto...</span>
+            <span class="skeleton skeleton-line skeleton-title"></span>
+            <span class="skeleton skeleton-line"></span>
+            <span class="skeleton skeleton-line"></span>
+            <span class="skeleton skeleton-line skeleton-wide"></span>
+            <span class="skeleton skeleton-line"></span>
+            <span class="skeleton skeleton-line"></span>
+            <span class="skeleton skeleton-line skeleton-button"></span>
+        </div>
         <div *ngIf="loadError" class="form-error-summary" role="alert">
             <p>{{ loadError }}</p>
             <button type="button" (click)="cargarProducto()">Reintentar</button>
@@ -23,71 +32,81 @@
             <label for="edit-nombre"><strong>Nombre:</strong></label>
             <input
                 id="edit-nombre"
-                [(ngModel)]="product.nombre"
+                [ngModel]="product.nombre"
+                (ngModelChange)="actualizarCampo('nombre', $event)"
+                (blur)="marcarCampoTocado('nombre')"
                 name="nombre"
                 required
                 minlength="5"
                 maxlength="100"
-                [class.input-error]="errors.nombre"
-                [attr.aria-invalid]="errors.nombre ? 'true' : 'false'"
-                [attr.aria-describedby]="errors.nombre ? 'edit-nombre-error' : null" />
-            <div *ngIf="errors.nombre" id="edit-nombre-error" class="field-error">{{ errors.nombre }}</div>
+                [class.input-error]="mostrarError('nombre') && errors.nombre"
+                [attr.aria-invalid]="mostrarError('nombre') && errors.nombre ? 'true' : 'false'"
+                [attr.aria-describedby]="mostrarError('nombre') && errors.nombre ? 'edit-nombre-error' : null" />
+            <div *ngIf="mostrarError('nombre') && errors.nombre" id="edit-nombre-error" class="field-error">{{ errors.nombre }}</div>
         </div>
 
         <div>
             <label for="edit-description"><strong>Descripción:</strong></label>
             <textarea
                 id="edit-description"
-                [(ngModel)]="product.description"
+                [ngModel]="product.description"
+                (ngModelChange)="actualizarCampo('description', $event)"
+                (blur)="marcarCampoTocado('description')"
                 name="description"
                 required
                 minlength="10"
                 maxlength="200"
-                [class.input-error]="errors.description"
-                [attr.aria-invalid]="errors.description ? 'true' : 'false'"
-                [attr.aria-describedby]="errors.description ? 'edit-description-error' : null"></textarea>
-            <div *ngIf="errors.description" id="edit-description-error" class="field-error">{{ errors.description }}</div>
+                [class.input-error]="mostrarError('description') && errors.description"
+                [attr.aria-invalid]="mostrarError('description') && errors.description ? 'true' : 'false'"
+                [attr.aria-describedby]="mostrarError('description') && errors.description ? 'edit-description-error' : null"></textarea>
+            <div *ngIf="mostrarError('description') && errors.description" id="edit-description-error" class="field-error">{{ errors.description }}</div>
         </div>
 
         <div>
             <label for="edit-logo"><strong>Logo URL:</strong></label>
             <input
                 id="edit-logo"
-                [(ngModel)]="product.logo"
+                [ngModel]="product.logo"
+                (ngModelChange)="actualizarCampo('logo', $event)"
+                (blur)="marcarCampoTocado('logo')"
                 name="logo"
                 required
-                [class.input-error]="errors.logo"
-                [attr.aria-invalid]="errors.logo ? 'true' : 'false'"
-                [attr.aria-describedby]="errors.logo ? 'edit-logo-error' : null" />
-            <div *ngIf="errors.logo" id="edit-logo-error" class="field-error">{{ errors.logo }}</div>
+                [class.input-error]="mostrarError('logo') && errors.logo"
+                [attr.aria-invalid]="mostrarError('logo') && errors.logo ? 'true' : 'false'"
+                [attr.aria-describedby]="mostrarError('logo') && errors.logo ? 'edit-logo-error' : null" />
+            <div *ngIf="mostrarError('logo') && errors.logo" id="edit-logo-error" class="field-error">{{ errors.logo }}</div>
         </div>
 
         <div>
             <label for="edit-fecha-lib"><strong>Fecha de Liberación:</strong></label>
-            <input
-                id="edit-fecha-lib"
-                [(ngModel)]="product.fechaLib"
+            <app-date-picker
+                controlId="edit-fecha-lib"
+                ariaLabel="Fecha de liberación"
+                [required]="true"
+                [invalid]="mostrarError('fechaLib') && errors.fechaLib !== undefined"
+                [describedBy]="mostrarError('fechaLib') && errors.fechaLib ? 'edit-fecha-lib-error' : null"
+                [ngModel]="product.fechaLib"
                 name="fechaLib"
-                type="date"
-                required
-                [class.input-error]="errors.fechaLib"
-                [attr.aria-invalid]="errors.fechaLib ? 'true' : 'false'"
-                [attr.aria-describedby]="errors.fechaLib ? 'edit-fecha-lib-error' : null" />
-            <div *ngIf="errors.fechaLib" id="edit-fecha-lib-error" class="field-error">{{ errors.fechaLib }}</div>
+                (ngModelChange)="actualizarCampo('fechaLib', $event)"
+                (fieldTouched)="marcarCampoTocado('fechaLib')">
+            </app-date-picker>
+            <div *ngIf="mostrarError('fechaLib') && errors.fechaLib" id="edit-fecha-lib-error" class="field-error">{{ errors.fechaLib }}</div>
         </div>
 
         <div>
             <label for="edit-fecha-rev"><strong>Fecha de Revisión:</strong></label>
-            <input
-                id="edit-fecha-rev"
-                [(ngModel)]="product.fechaRev"
+            <app-date-picker
+                controlId="edit-fecha-rev"
+                ariaLabel="Fecha de revisión"
+                [required]="true"
+                [invalid]="mostrarError('fechaRev') && errors.fechaRev !== undefined"
+                [describedBy]="mostrarError('fechaRev') && errors.fechaRev ? 'edit-fecha-rev-error' : null"
+                [ngModel]="product.fechaRev"
                 name="fechaRev"
-                type="date"
-                required
-                [class.input-error]="errors.fechaRev"
-                [attr.aria-invalid]="errors.fechaRev ? 'true' : 'false'"
-                [attr.aria-describedby]="errors.fechaRev ? 'edit-fecha-rev-error' : null" />
-            <div *ngIf="errors.fechaRev" id="edit-fecha-rev-error" class="field-error">{{ errors.fechaRev }}</div>
+                (ngModelChange)="actualizarCampo('fechaRev', $event)"
+                (fieldTouched)="marcarCampoTocado('fechaRev')">
+            </app-date-picker>
+            <div *ngIf="mostrarError('fechaRev') && errors.fechaRev" id="edit-fecha-rev-error" class="field-error">{{ errors.fechaRev }}</div>
         </div>
         <div class="form-c">
         <button type="submit" [disabled]="isSaving"><strong>{{ isSaving ? 'Guardando...' : 'Guardar Cambios' }}</strong></button>

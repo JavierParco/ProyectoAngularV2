@@ -1,9 +1,9 @@
 <div class="principal">
     <div class="form">
-      <div style="text-align: left;">
-        <button class="btn-volver" (click)="volver()">
-        <span style="font-size: 16px;"><strong>Regresar</strong></span>
-         </button>
+      <div class="form-header">
+        <button type="button" class="btn-volver" (click)="volver()">
+          <strong>Regresar</strong>
+        </button>
       </div>
     <h1>Formulario de Registro</h1>
     <form novalidate (ngSubmit)="enviarFormulario()">
@@ -103,17 +103,15 @@
         <!-- Fecha de Liberación -->
         <div>
           <label for="fechaLib">Fecha de Liberación</label>
-          <input
-            type="date"
-            id="fechaLib"
-            name="fechaLib"
-            required
-            [class.input-error]="touchedFields.fechaLib && errors.fechaLib"
-            [attr.aria-invalid]="touchedFields.fechaLib && errors.fechaLib ? 'true' : 'false'"
-            [attr.aria-describedby]="touchedFields.fechaLib && errors.fechaLib ? 'fecha-lib-error' : null"
+          <app-date-picker
+            controlId="fechaLib"
+            ariaLabel="Fecha de liberación"
+            [required]="true"
+            [invalid]="touchedFields.fechaLib === true && errors.fechaLib !== undefined"
+            [describedBy]="touchedFields.fechaLib && errors.fechaLib ? 'fecha-lib-error' : null"
             [ngModel]="product.fechaLib"
             (ngModelChange)="actualizarCampo('fechaLib', $event)"
-            (blur)="marcarCampoTocado('fechaLib')"
+            (fieldTouched)="marcarCampoTocado('fechaLib')"
             [ngModelOptions]="{ standalone: true }"
           />
           <div *ngIf="touchedFields.fechaLib && errors.fechaLib" id="fecha-lib-error" class="field-error">{{ errors.fechaLib }}</div>
@@ -122,17 +120,15 @@
         <!-- Fecha de Revisión -->
         <div>
           <label for="fechaRev">Fecha de Revisión</label>
-          <input
-            type="date"
-            id="fechaRev"
-            name="fechaRev"
-            required
-            [class.input-error]="touchedFields.fechaRev && errors.fechaRev"
-            [attr.aria-invalid]="touchedFields.fechaRev && errors.fechaRev ? 'true' : 'false'"
-            [attr.aria-describedby]="touchedFields.fechaRev && errors.fechaRev ? 'fecha-rev-error' : null"
+          <app-date-picker
+            controlId="fechaRev"
+            ariaLabel="Fecha de revisión"
+            [required]="true"
+            [invalid]="touchedFields.fechaRev === true && errors.fechaRev !== undefined"
+            [describedBy]="touchedFields.fechaRev && errors.fechaRev ? 'fecha-rev-error' : null"
             [ngModel]="product.fechaRev"
             (ngModelChange)="actualizarCampo('fechaRev', $event)"
-            (blur)="marcarCampoTocado('fechaRev')"
+            (fieldTouched)="marcarCampoTocado('fechaRev')"
             [ngModelOptions]="{ standalone: true }"
           />
           <div *ngIf="touchedFields.fechaRev && errors.fechaRev" id="fecha-rev-error" class="field-error">{{ errors.fechaRev }}</div>

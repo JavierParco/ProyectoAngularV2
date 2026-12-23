@@ -26,7 +26,7 @@ Aplicación web desarrollada con Angular para consultar y administrar productos 
 | F5 | Editar | Permite actualizar un producto existente; su identificador permanece deshabilitado. |
 | F6 | Eliminar | Solicita confirmación antes de eliminar un producto y permite cancelar la acción. |
 
-La interfaz contempla estados de carga, error y ausencia de resultados. Los estilos se implementan en el proyecto, sin frameworks de CSS ni bibliotecas de componentes prefabricados, y se adaptan a distintos tamaños de pantalla.
+La interfaz contempla skeletons de carga, errores visibles, menús y confirmaciones con transiciones suaves, y estados sin resultados. Los estilos se implementan en el proyecto, sin frameworks de CSS ni bibliotecas de componentes prefabricados, y se adaptan a distintos tamaños de pantalla. Se respeta la preferencia del sistema para reducir el movimiento.
 
 ## Tecnologías
 
@@ -114,6 +114,7 @@ src/app/
     api.service.ts                Acceso HTTP a productos
   components/
     add/                           Formulario de creación
+    date-picker/                   Calendario accesible compartido por los formularios
     edit/                          Formulario de edición
     product-table/                 Listado y acciones de productos
     product-form.validation.ts     Reglas compartidas de validación
@@ -149,7 +150,7 @@ La separación aplica principios de diseño como responsabilidad única y facili
 
 ### Tipos explícitos y fechas consistentes
 
-El modelo `Product` define la forma de los datos compartida entre pantallas y API. Las fechas se manejan como cadenas `YYYY-MM-DD`, el formato que usan los campos de fecha HTML y la API. Esto evita conversiones de zona horaria innecesarias para fechas sin hora.
+El modelo `Product` define la forma de los datos compartida entre pantallas y API. Las fechas se manejan como cadenas `YYYY-MM-DD`; el calendario compartido las conserva como fechas locales y evita conversiones de zona horaria para valores sin hora.
 
 ### Validación reutilizable y verificable
 
@@ -171,7 +172,7 @@ En el navegador, `ApiService` utiliza la ruta relativa `/products`. En el servid
 
 ### Estilos propios y responsive
 
-La aplicación utiliza CSS del proyecto en lugar de un framework de estilos o componentes prefabricados. Los formularios, la tabla, el menú contextual y el modal se maquetan con esos estilos y contemplan pantallas de distintos tamaños.
+La aplicación utiliza CSS del proyecto en lugar de un framework de estilos o componentes prefabricados. Los formularios, el calendario, la tabla, el menú contextual y el modal se maquetan con esos estilos y contemplan pantallas de distintos tamaños.
 
 ### Pruebas enfocadas
 
@@ -186,7 +187,7 @@ Los archivos `*.spec.ts` contienen pruebas unitarias y de interacción para vali
 - **Fecha de liberación:** obligatoria y no anterior a la fecha actual al enviar.
 - **Fecha de revisión:** obligatoria y exactamente un año después de la fecha de liberación al enviar.
 
-El botón de envío permanece deshabilitado mientras falten campos o no se cumplan las reglas básicas. La comprobación de las reglas semánticas de fecha se muestra al enviar, según el comportamiento definido para el formulario.
+El botón de envío permanece deshabilitado mientras falten campos o no se cumplan las reglas. Las validaciones se actualizan mientras se completa el formulario y los errores se muestran al tocar el campo o intentar enviar.
 
 ## Pruebas y cobertura
 
